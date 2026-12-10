@@ -1,5 +1,6 @@
 import { sanitizeBusiness } from "@/lib/auth";
 import { readDB } from "@/lib/db";
+import { createSeedData } from "@/lib/seed";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { MarketplaceClient } from "@/components/MarketplaceClient";
@@ -7,7 +8,12 @@ import { MarketplaceClient } from "@/components/MarketplaceClient";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const db = await readDB();
+  let db;
+  try {
+    db = await readDB();
+  } catch {
+    db = createSeedData();
+  }
   const businesses = db.businesses.map(sanitizeBusiness);
   const products = db.products.filter((p) => p.listingStatus === "active");
   const services = db.services.filter((s) => s.active);
