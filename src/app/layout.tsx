@@ -16,7 +16,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ZimMall — Shop. Discover. Connect. | Zimbabwe Marketplace & Business Hub",
+  title: "263 Mall — Shop. Discover. Connect. | Zimbabwe Marketplace & Business Hub",
   description:
     "Order products online via WhatsApp with zero buyer fees, discover verified Zimbabwean businesses and services, and read ZimBusiness News. Featuring Print Circuit.",
 };

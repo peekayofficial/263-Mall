@@ -183,7 +183,7 @@ export function CartDrawer() {
             <div className="py-12 text-center">
               <p className="text-sm font-bold text-[#1a0b2e]">Your basket is empty</p>
               <p className="mt-1 text-xs text-[#5b516a]">
-                Add any product from Print Circuit or other ZimMall merchants to order free via
+                Add any product from Print Circuit or other 263 Mall merchants to order free via
                 WhatsApp.
               </p>
             </div>

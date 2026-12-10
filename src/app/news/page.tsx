@@ -24,7 +24,7 @@ export default async function NewsIndexPage() {
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-[#5b516a]">
             Coverage on local retail, digital payments, entrepreneur spotlights, and updates from
-            ZimMall partner businesses.
+            263 Mall partner businesses.
           </p>
         </div>
 

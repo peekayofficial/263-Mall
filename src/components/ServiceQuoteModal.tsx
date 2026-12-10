@@ -99,7 +99,7 @@ export function ServiceQuoteModal() {
               <span>Service Inquiry Sent to {business.name}</span>
             </div>
             <p className="mt-1 text-xs text-[#3f3350]">
-              Your request is now logged in {business.name}&apos;s ZimMall dashboard and ready in
+              Your request is now logged in {business.name}&apos;s 263 Mall dashboard and ready in
               WhatsApp.
             </p>
             <div className="mt-4 flex gap-2">

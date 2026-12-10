@@ -109,14 +109,14 @@ function BusinessSignInContent() {
         <div className="lg:col-span-5">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3b0a66]/10 px-3 py-1 text-xs font-bold text-[#3b0a66]">
             <Sparkles className="h-3.5 w-3.5 text-[#f5a623]" />
-            <span>ZimMall Merchant Portal</span>
+            <span>263 Mall Merchant Portal</span>
           </span>
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#1a0b2e]">
             Grow your Zimbabwean business online
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-[#5b516a]">
             Sign in to manage your storefront, capture direct WhatsApp client inquiries, and pay a
-            simple listing fee to publish your products in the ZimMall marketplace.
+            simple listing fee to publish your products in the 263 Mall marketplace.
           </p>
 
           <ul className="mt-6 space-y-3 text-sm text-[#2c1f3d]">
@@ -339,7 +339,7 @@ function BusinessSignInContent() {
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#f5a623] px-5 py-3 text-sm font-extrabold text-[#1a0b2e] transition hover:bg-[#df9011] disabled:opacity-60"
                 >
                   <Building2 className="h-4 w-4" />
-                  <span>{loading ? "Creating Storefront..." : "List My Business on ZimMall"}</span>
+                  <span>{loading ? "Creating Storefront..." : "List My Business on 263 Mall"}</span>
                 </button>
               </div>
             </form>

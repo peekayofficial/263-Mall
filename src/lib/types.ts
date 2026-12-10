@@ -20,7 +20,15 @@ export interface Business {
   tagline: string;
   description: string;
   category: string;
+  sellerType:
+    | "Mall Shop"
+    | "Registered Business"
+    | "Wholesaler / Supplier"
+    | "Studio / Service Provider"
+    | "Online-Only Seller";
+  province: string;
   city: string;
+  suburb: string;
   address: string;
   phone: string;
   secondaryPhone?: string;
@@ -28,6 +36,8 @@ export interface Business {
   email: string;
   website?: string;
   hours: string;
+  rating: number;
+  reviewCount: number;
   verified: boolean;
   featured: boolean;
   planId: ListingPlanId;
@@ -35,6 +45,7 @@ export interface Business {
   paidProductCredits: number;
   logoInitials: string;
   accentColor: string;
+  bannerGradient: string;
   coverImage?: string;
   passwordHash: string;
   createdAt: string;

@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
           .split(/\n+/)
           .map((p) => p.trim())
           .filter(Boolean),
-        author: `${session.name} · ZimMall Partner`,
+        author: `${session.name} · 263 Mall Partner`,
         businessId: session.id,
         image: "/images/news-zimbusiness.jpg",
         publishedAt: new Date().toISOString(),

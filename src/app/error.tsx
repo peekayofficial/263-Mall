@@ -15,7 +15,7 @@ export default function ErrorPage({
       <div className="max-w-md rounded-2xl border border-[#e6e0ee] bg-white p-8">
         <h2 className="text-xl font-extrabold text-[#1a0b2e]">Something went wrong</h2>
         <p className="mt-2 text-sm text-[#5b516a]">
-          {error.message || "A temporary server error occurred while loading ZimMall."}
+          {error.message || "A temporary server error occurred while loading 263 Mall."}
         </p>
         {error.digest && (
           <p className="mt-2 font-mono text-xs text-[#5b516a]">Ref: {error.digest}</p>

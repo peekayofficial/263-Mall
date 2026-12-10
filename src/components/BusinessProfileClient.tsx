@@ -97,7 +97,7 @@ export function BusinessProfileClient({
               <a
                 href={buildWhatsAppUrl(
                   business.whatsappNumber,
-                  `Hello ${business.name}, I'm reaching out from your ZimMall storefront.`
+                  `Hello ${business.name}, I'm reaching out from your 263 Mall storefront.`
                 )}
                 target="_blank"
                 rel="noreferrer"

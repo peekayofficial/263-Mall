@@ -9,9 +9,9 @@ const IS_SERVERLESS = Boolean(
 );
 
 const DATA_DIR = IS_SERVERLESS
-  ? path.join(os.tmpdir(), "zimmall-data")
+  ? path.join(os.tmpdir(), "mall263-data")
   : path.join(process.cwd(), "data");
-const DB_FILE = path.join(DATA_DIR, "zimmall-db.json");
+const DB_FILE = path.join(DATA_DIR, "263mall-db.json");
 
 const globalForDb = globalThis as unknown as {
   __zimmallDB?: ZimMallDB;

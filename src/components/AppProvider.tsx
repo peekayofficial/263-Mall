@@ -66,7 +66,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
 
       try {
-        const saved = localStorage.getItem("zimmall_cart_v1");
+        const saved = localStorage.getItem("263mall_cart_v1");
         if (saved && active) {
           setCart(JSON.parse(saved) as CartItem[]);
         }
@@ -82,7 +82,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem("zimmall_cart_v1", JSON.stringify(cart));
+      localStorage.setItem("263mall_cart_v1", JSON.stringify(cart));
     } catch {
       // ignore
     }

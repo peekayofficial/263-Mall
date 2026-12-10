@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
         amountUsd: plan.priceUsd,
         method,
         payerAccount,
-        reference: `ZM-${method.slice(0, 2).toUpperCase()}-${Math.floor(100000 + Math.random() * 900000)}`,
+        reference: `263M-${method.slice(0, 2).toUpperCase()}-${Math.floor(100000 + Math.random() * 900000)}`,
         status: "paid",
         createdAt: new Date().toISOString(),
       };

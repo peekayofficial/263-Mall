@@ -3,8 +3,8 @@ import { cookies } from "next/headers";
 import { readDB } from "./db";
 import { Business } from "./types";
 
-const SESSION_COOKIE = "zimmall_biz_session";
-const SECRET = process.env.ZIMMALL_SESSION_SECRET || "zimmall_local_secret_key_2026";
+const SESSION_COOKIE = "mall263_biz_session";
+const SECRET = process.env.MALL263_SESSION_SECRET || "mall263_local_secret_key_2026";
 
 export function signBusinessToken(businessId: string): string {
   const payload = Buffer.from(JSON.stringify({ businessId, iat: Date.now() })).toString("base64url");

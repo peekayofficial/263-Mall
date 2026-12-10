@@ -2,6 +2,29 @@ import { ListingPlan, ListingPlanId } from "./types";
 
 export const ZIG_RATE_PER_USD = 26.8;
 
+export const ZIM_PROVINCES = [
+  "All provinces",
+  "Harare",
+  "Bulawayo",
+  "Manicaland",
+  "Mashonaland Central",
+  "Mashonaland East",
+  "Mashonaland West",
+  "Masvingo",
+  "Matabeleland North",
+  "Matabeleland South",
+  "Midlands",
+] as const;
+
+export const SELLER_TYPES = [
+  "All seller types",
+  "Mall Shop",
+  "Registered Business",
+  "Studio / Service Provider",
+  "Wholesaler / Supplier",
+  "Online-Only Seller",
+] as const;
+
 export const PRODUCT_CATEGORIES = [
   "All",
   "Printing & Stationery",
@@ -49,7 +72,7 @@ export const LISTING_PLANS: ListingPlan[] = [
     features: [
       "Publishes 1 product immediately",
       "Zero commission on buyer WhatsApp orders",
-      "60 days active in ZimMall marketplace",
+      "60 days active in 263 Mall marketplace",
       "Instant EcoCash / InnBucks / Paynow receipt",
     ],
   },
@@ -65,7 +88,7 @@ export const LISTING_PLANS: ListingPlan[] = [
       "Up to 15 active product listings",
       "Unlimited service listings",
       "WhatsApp order & client lead tracker",
-      "ZimMall Merchant badge",
+      "263 Mall Merchant badge",
     ],
   },
   {
@@ -90,7 +113,7 @@ export const LISTING_PLANS: ListingPlan[] = [
     billingCycle: "monthly",
     productQuota: -1,
     badge: "Flagship",
-    description: "Unlimited product listings and homepage hero & spotlight placement across ZimMall.",
+    description: "Unlimited product listings and homepage spotlight placement across 263 Mall.",
     features: [
       "Unlimited active product listings",
       "Homepage Featured Anchor spotlight",

@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
         return { error: "A business with that email is already registered." as const };
       }
 
-      const baseSlug = slugify(name) || "zimmall-business";
+      const baseSlug = slugify(name) || "263mall-business";
       let slug = baseSlug;
       let counter = 2;
       while (db.businesses.some((b) => b.slug === slug)) {
@@ -57,31 +57,38 @@ export async function POST(req: NextRequest) {
         .split(/\s+/)
         .slice(0, 2)
         .map((w) => w[0]?.toUpperCase() || "")
-        .join("") || "ZM";
+        .join("") || "263";
 
+      const city = (body.city || "Harare").trim();
       const newBiz: Business = {
         id: `biz-${crypto.randomUUID().slice(0, 8)}`,
         slug,
         name,
-        tagline: (body.tagline || `${name} on ZimMall`).trim(),
+        tagline: (body.tagline || `${name} on 263 Mall`).trim(),
         description: (
           body.description ||
-          `${name} is a Zimbabwean business listed on ZimMall. Reach out directly via WhatsApp for orders and client inquiries.`
+          `${name} is a Zimbabwean business listed on 263 Mall. Reach out directly via WhatsApp for orders and client inquiries.`
         ).trim(),
         category: (body.category || "Printing & Signage").trim(),
-        city: (body.city || "Harare").trim(),
-        address: (body.address || `${body.city || "Harare"}, Zimbabwe`).trim(),
+        sellerType: "Registered Business",
+        province: city.toLowerCase().includes("bulawayo") ? "Bulawayo" : "Harare",
+        city,
+        suburb: "CBD",
+        address: (body.address || `${city}, Zimbabwe`).trim(),
         phone: (body.phone || `+${whatsappRaw}`).trim(),
         whatsappNumber: whatsappRaw.startsWith("0") ? `263${whatsappRaw.slice(1)}` : whatsappRaw,
         email,
         website: body.website?.trim() || undefined,
         hours: (body.hours || "Mon–Fri: 8:00 AM – 5:00 PM · Sat: 9:00 AM – 1:00 PM").trim(),
+        rating: 0,
+        reviewCount: 0,
         verified: false,
         featured: false,
         planId: "free_directory",
         paidProductCredits: 0,
         logoInitials: initials,
-        accentColor: "#5B189A",
+        accentColor: "#3b0a66",
+        bannerGradient: "linear-gradient(135deg, #3b0a66 0%, #5b189a 100%)",
         coverImage: "/images/products-showcase.jpg",
         passwordHash: hashPassword(password),
         createdAt: new Date().toISOString(),

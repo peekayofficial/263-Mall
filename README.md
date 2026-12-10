@@ -1,13 +1,10 @@
-<p align="center">
-  <img src="./public/zimmall-logo.png" alt="ZimMall — Shop. Discover. Connect." width="320" />
-</p>
+# 263 Mall — Shop. Discover. Connect.
 
-# ZimMall — Shop. Discover. Connect.
-
-**ZimMall** is a mobile-first Zimbabwean online marketplace and business hub built with Next.js, TypeScript, and Tailwind CSS. Shoppers can browse products and services and place orders via WhatsApp with **zero buyer platform fees**, while businesses sign in to showcase services, capture client leads, publish updates to **ZimBusiness News**, and pay listing fees to publish products online.
+**263 Mall** is a mobile-first Zimbabwean online marketplace and business directory built with Next.js, TypeScript, and Tailwind CSS. Shoppers can browse shops by city, search products and services, and order via WhatsApp with **zero buyer platform fees**, while businesses sign in to showcase services, capture client leads, publish updates to **ZimBusiness News**, and pay listing fees to publish products online.
 
 ## Key Features
 
+- **Shop263-Style City & Shop Directory:** Filter shops by city (`Harare`, `Bulawayo`, `Mutare`, etc.), province, seller type, rating, and verified status with sample product/service chips on every shop card.
 - **Zero-Fee Buyer Ordering via WhatsApp:** Buyers add products or request service quotes with `$0.00` platform fees. Checkout groups items per seller, logs the lead to the seller's dashboard, and generates a pre-filled `wa.me` WhatsApp order message.
 - **USD & ZiG Display Toggle:** Live currency switcher across product catalogs and service starting prices.
 - **Pre-Listed Anchor Business — Print Circuit:** Automatically seeded with details from [printcircuit.co.zw](https://printcircuit.co.zw) (*61 Mendel, Avondale, Harare · +263 78 872 3331 / +263 71 776 1048 · sales@printcircuit.co.zw*).
@@ -22,7 +19,7 @@
 - **Framework:** Next.js 16 (App Router, TypeScript)
 - **Styling:** Tailwind CSS
 - **Icons:** Lucide React
-- **Persistence:** Atomic file-backed JSON data store (`data/zimmall-db.json`, auto-seeded on first run from `src/lib/seed.ts`)
+- **Persistence:** Atomic JSON data store with serverless `/tmp` + in-memory fallback (`src/lib/db.ts`, auto-seeded from `src/lib/seed.ts`)
 
 ## Getting Started
 
@@ -32,13 +29,6 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-### Production Build
-
-```bash
-npm run build
-npm run start
-```
 
 ### Demo Business Sign-In
 

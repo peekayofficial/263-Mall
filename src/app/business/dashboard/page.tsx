@@ -208,7 +208,7 @@ export default function BusinessDashboardPage() {
       setPayOpen(true);
       setNotice("Product saved as pending — complete the $3 listing fee or choose a plan to publish it.");
     } else {
-      setNotice(`"${resData.product.title}" is now live in the ZimMall marketplace!`);
+      setNotice(`"${resData.product.title}" is now live in the 263 Mall marketplace!`);
     }
   };
 
@@ -482,7 +482,7 @@ export default function BusinessDashboardPage() {
                     <a
                       href={buildWhatsAppUrl(
                         ord.customerPhone,
-                        `Hello ${ord.customerName}, following up from ${business.name} on your ZimMall inquiry (${ord.id}).`
+                        `Hello ${ord.customerName}, following up from ${business.name} on your 263 Mall inquiry (${ord.id}).`
                       )}
                       target="_blank"
                       rel="noreferrer"
@@ -899,7 +899,7 @@ export default function BusinessDashboardPage() {
                 </h2>
               </div>
               <p className="text-xs text-[#5b516a]">
-                Share new launches, promos, or industry insights with ZimMall readers.
+                Share new launches, promos, or industry insights with 263 Mall readers.
               </p>
               <input
                 type="text"

@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
       const lines = [
         `Hello *${biz.name}*, I'm placing a ${
           order.type === "service_inquiry" ? "service request" : "product order"
-        } via *ZimMall* (Ref: ${order.id}):`,
+        } via *263 Mall* (Ref: ${order.id}):`,
         "",
         ...items.map((item, i) =>
           item.quoteOnly
@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
         `*Location / Delivery:* ${order.deliveryLocation}`,
         order.notes ? `*Notes:* ${order.notes}` : "",
         "",
-        "Sent free via ZimMall — Shop. Discover. Connect.",
+        "Sent free via 263 Mall — Shop. Discover. Connect.",
       ].filter(Boolean);
 
       const message = lines.join("\n");
