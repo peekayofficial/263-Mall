@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Building2, Menu, MessageCircle, ShoppingBag, Store, X } from "lucide-react";
+import { Building2, Menu, MessageCircle, ShoppingBag, Smartphone, Store, X } from "lucide-react";
 import { useApp } from "./AppProvider";
 import { BrandLogo } from "./BrandLogo";
 import { CartDrawer } from "./CartDrawer";
@@ -61,6 +61,13 @@ export function Navbar() {
                   ZiG
                 </button>
               </div>
+              <Link
+                href="/pay-ecocash"
+                className="hidden items-center gap-1 rounded-md bg-[#eff6ff] px-2.5 py-0.5 text-[11px] font-bold text-[#0A2472] hover:bg-[#dbeafe] sm:inline-flex"
+              >
+                <Smartphone className="h-3 w-3 text-[#1d4ed8]" />
+                <span>EcoCash Pay: 0788723331</span>
+              </Link>
               <a
                 href="https://wa.me/263788723331"
                 target="_blank"

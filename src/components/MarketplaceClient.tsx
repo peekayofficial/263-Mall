@@ -11,6 +11,7 @@ import {
   Newspaper,
   Search,
   ShoppingBag,
+  Smartphone,
   Star,
   Wrench,
 } from "lucide-react";
@@ -210,6 +211,13 @@ export function MarketplaceClient({
             >
               <BadgeCheck className="h-3.5 w-3.5 text-[#f5a623]" />
               <span>Featured: Print Circuit</span>
+            </Link>
+            <Link
+              href="/pay-ecocash"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/30 bg-white/10 px-4 py-2 text-xs font-bold text-white transition hover:bg-white/20"
+            >
+              <Smartphone className="h-3.5 w-3.5 text-[#f5a623]" />
+              <span>EcoCash Shortcut: 0788723331</span>
             </Link>
             <Link
               href="/business/signin?mode=register"
@@ -671,16 +679,17 @@ export function MarketplaceClient({
               </div>
               <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
                 <Link
-                  href="/business/signin"
-                  className="rounded-xl bg-[#f5a623] px-5 py-3 text-sm font-extrabold text-[#1a0b2e] transition hover:bg-[#df9011]"
+                  href="/pay-ecocash"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#f5a623] px-5 py-3 text-sm font-extrabold text-[#1a0b2e] transition hover:bg-[#df9011]"
                 >
-                  Business Sign In
+                  <Smartphone className="h-4 w-4" />
+                  <span>Pay EcoCash (0788723331)</span>
                 </Link>
                 <Link
-                  href="/business/signin?mode=register"
+                  href="/business/signin"
                   className="rounded-xl border border-white/25 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10"
                 >
-                  Register Free
+                  Business Sign In
                 </Link>
               </div>
             </div>

@@ -2,7 +2,8 @@
 
 import React, { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Building2, CheckCircle2, Lock, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Building2, CheckCircle2, Lock, Smartphone, Sparkles } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { useApp } from "@/components/AppProvider";
@@ -156,6 +157,17 @@ function BusinessSignInContent() {
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
+
+          <Link
+            href="/pay-ecocash"
+            className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#1d4ed8]/25 bg-[#eff6ff] p-4 text-xs font-bold text-[#0A2472] transition hover:bg-[#dbeafe]"
+          >
+            <span className="flex items-center gap-2">
+              <Smartphone className="h-4 w-4 text-[#1d4ed8]" />
+              <span>Express Shortcut: Pay EcoCash on 0788723331 &amp; List</span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0" />
+          </Link>
         </div>
 
         {/* Right Auth Card */}

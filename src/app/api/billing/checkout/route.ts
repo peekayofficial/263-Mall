@@ -16,10 +16,11 @@ export async function POST(req: NextRequest) {
       planId?: ListingPlanId;
       method?: PaymentMethod;
       payerAccount?: string;
+      transactionRef?: string;
       productId?: string;
     };
 
-    const planId = body.planId || "pay_per_item";
+    const planId = body.planId || "business_listing";
     const plan = getPlanById(planId);
     if (plan.priceUsd <= 0) {
       return NextResponse.json({ error: "Select a paid listing option." }, { status: 400 });
@@ -34,6 +35,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const customRef = (body.transactionRef || "").trim();
+
     const result = await updateDB((db) => {
       const biz = db.businesses.find((b) => b.id === session.id);
       if (!biz) return { error: "Business not found." as const };
@@ -46,7 +49,9 @@ export async function POST(req: NextRequest) {
         amountUsd: plan.priceUsd,
         method,
         payerAccount,
-        reference: `263M-${method.slice(0, 2).toUpperCase()}-${Math.floor(100000 + Math.random() * 900000)}`,
+        reference:
+          customRef ||
+          `263M-${method.slice(0, 2).toUpperCase()}-${Math.floor(100000 + Math.random() * 900000)}`,
         status: "paid",
         createdAt: new Date().toISOString(),
       };
@@ -65,6 +70,20 @@ export async function POST(req: NextRequest) {
         } else {
           biz.paidProductCredits += 1;
         }
+      } else if (plan.id === "business_listing") {
+        biz.verified = true;
+        if (biz.planId === "free_directory") {
+          biz.planId = "business_listing";
+        }
+        biz.paidProductCredits += 1;
+        const pending = db.products.find(
+          (p) => p.businessId === biz.id && p.listingStatus === "pending_payment"
+        );
+        if (pending) {
+          pending.listingStatus = "active";
+          pending.paidReceiptId = receipt.id;
+          biz.paidProductCredits = Math.max(0, biz.paidProductCredits - 1);
+        }
       } else {
         biz.planId = plan.id;
         const expiry = new Date();
@@ -76,7 +95,6 @@ export async function POST(req: NextRequest) {
           biz.paidProductCredits = Math.max(biz.paidProductCredits, plan.productQuota);
         }
 
-        // Activate any pending products up to the new plan quota
         let activeCount = db.products.filter(
           (p) => p.businessId === biz.id && p.listingStatus === "active"
         ).length;

@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import { CheckCircle2, CreditCard, ShieldCheck, Smartphone, X } from "lucide-react";
-import { getPlanById } from "@/lib/plans";
+import { ECOCASH_PAY_NUMBER, getPlanById } from "@/lib/plans";
 import { Business, ListingPlanId, PaymentMethod, PaymentReceipt, Product } from "@/lib/types";
+import { EcoCashShortcutBox } from "./EcoCashShortcutBox";
 
 interface PayListingModalProps {
   open: boolean;
@@ -19,7 +20,7 @@ interface PayListingModalProps {
 }
 
 const PAYMENT_METHODS: { id: PaymentMethod; label: string; hint: string }[] = [
-  { id: "EcoCash", label: "EcoCash", hint: "077 / 078 EcoCash mobile number" },
+  { id: "EcoCash", label: `EcoCash (${ECOCASH_PAY_NUMBER})`, hint: "Your EcoCash mobile number (e.g. 077 123 4567)" },
   { id: "InnBucks", label: "InnBucks", hint: "InnBucks registered mobile number" },
   { id: "Paynow Card / ZimSwitch", label: "Paynow (Card / ZimSwitch)", hint: "Last 4 digits or email ref" },
   { id: "Bank Transfer", label: "Bank Transfer (ZiG / USD)", hint: "Bank transfer reference" },
@@ -36,6 +37,7 @@ export function PayListingModal({
   const [selectedPlan, setSelectedPlan] = useState<ListingPlanId>(defaultPlanId);
   const [method, setMethod] = useState<PaymentMethod>("EcoCash");
   const [payerAccount, setPayerAccount] = useState("");
+  const [transactionRef, setTransactionRef] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState<PaymentReceipt | null>(null);
@@ -57,6 +59,7 @@ export function PayListingModal({
           planId: selectedPlan,
           method,
           payerAccount,
+          transactionRef,
           productId: selectedPlan === "pay_per_item" ? pendingProductId : undefined,
         }),
       });
@@ -85,11 +88,11 @@ export function PayListingModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-lg rounded-2xl border border-[#e6e0ee] bg-white p-6 shadow-2xl">
+      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#e6e0ee] bg-white p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-[#e6e0ee] pb-4">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-wider text-[#3b0a66]">
-              Paid Product Listing Fee
+              263 Mall Listing Fee Checkout
             </p>
             <h3 className="mt-1 text-lg font-extrabold text-[#1a0b2e]">
               {pendingProductTitle
@@ -131,32 +134,38 @@ export function PayListingModal({
           <form onSubmit={handlePay} className="mt-5 space-y-4">
             <div>
               <label className="block text-xs font-bold text-[#1a0b2e]">Choose Listing Fee Option</label>
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                {(["pay_per_item", "starter", "growth", "featured_mall"] as ListingPlanId[]).map(
-                  (id) => {
-                    const p = getPlanById(id);
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => setSelectedPlan(id)}
-                        className={`rounded-xl border p-3 text-left transition ${
-                          selectedPlan === id
-                            ? "border-[#3b0a66] bg-[#3b0a66]/5"
-                            : "border-[#e6e0ee] bg-white hover:border-[#3b0a66]/40"
-                        }`}
-                      >
-                        <p className="text-xs font-extrabold text-[#1a0b2e]">{p.name}</p>
-                        <p className="mt-0.5 font-mono text-sm font-bold text-[#3b0a66]">
-                          ${p.priceUsd}{" "}
-                          <span className="text-[10px] font-normal text-[#5b516a]">
-                            {p.billingCycle === "monthly" ? "/mo" : "once-off"}
-                          </span>
-                        </p>
-                      </button>
-                    );
-                  }
-                )}
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {(
+                  [
+                    "business_listing",
+                    "pay_per_item",
+                    "starter",
+                    "growth",
+                    "featured_mall",
+                  ] as ListingPlanId[]
+                ).map((id) => {
+                  const p = getPlanById(id);
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setSelectedPlan(id)}
+                      className={`rounded-xl border p-2.5 text-left transition ${
+                        selectedPlan === id
+                          ? "border-[#3b0a66] bg-[#3b0a66]/5"
+                          : "border-[#e6e0ee] bg-white hover:border-[#3b0a66]/40"
+                      }`}
+                    >
+                      <p className="text-[11px] font-extrabold text-[#1a0b2e]">{p.name}</p>
+                      <p className="mt-0.5 font-mono text-sm font-bold text-[#3b0a66]">
+                        ${p.priceUsd}{" "}
+                        <span className="text-[10px] font-normal text-[#5b516a]">
+                          {p.billingCycle === "monthly" ? "/mo" : "once-off"}
+                        </span>
+                      </p>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -185,16 +194,34 @@ export function PayListingModal({
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-[#1a0b2e]">{activeHint}</label>
-              <input
-                type="text"
-                required
-                value={payerAccount}
-                onChange={(e) => setPayerAccount(e.target.value)}
-                placeholder="e.g. 078 872 3331"
-                className="mt-1.5 w-full rounded-xl border border-[#e6e0ee] px-3.5 py-2.5 text-sm outline-none focus:border-[#3b0a66]"
-              />
+            {method === "EcoCash" && (
+              <EcoCashShortcutBox amountUsd={plan.priceUsd} planName={plan.name} />
+            )}
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-bold text-[#1a0b2e]">{activeHint}</label>
+                <input
+                  type="text"
+                  required
+                  value={payerAccount}
+                  onChange={(e) => setPayerAccount(e.target.value)}
+                  placeholder="e.g. 077 123 4567"
+                  className="mt-1.5 w-full rounded-xl border border-[#e6e0ee] px-3.5 py-2.5 text-sm outline-none focus:border-[#3b0a66]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-[#1a0b2e]">
+                  EcoCash / Payment Ref (optional)
+                </label>
+                <input
+                  type="text"
+                  value={transactionRef}
+                  onChange={(e) => setTransactionRef(e.target.value)}
+                  placeholder="e.g. MP261210.1402"
+                  className="mt-1.5 w-full rounded-xl border border-[#e6e0ee] px-3.5 py-2.5 text-sm outline-none focus:border-[#3b0a66]"
+                />
+              </div>
             </div>
 
             {error && <p className="text-xs font-bold text-red-600">{error}</p>}
@@ -214,7 +241,7 @@ export function PayListingModal({
               disabled={loading}
               className="w-full rounded-xl bg-[#f5a623] py-3 text-sm font-extrabold text-[#1a0b2e] transition hover:bg-[#df9011] disabled:opacity-60"
             >
-              {loading ? "Confirming Payment..." : `Pay $${plan.priceUsd}.00 & Publish`}
+              {loading ? "Confirming Payment..." : `Confirm $${plan.priceUsd}.00 Payment & Publish`}
             </button>
           </form>
         )}

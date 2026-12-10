@@ -2,6 +2,11 @@ import { ListingPlan, ListingPlanId } from "./types";
 
 export const ZIG_RATE_PER_USD = 26.8;
 
+export const ECOCASH_PAY_NUMBER = "0788723331";
+export const ECOCASH_PAY_DISPLAY = "078 872 3331";
+export const ECOCASH_PAY_NAME = "Print Circuit · 263 Mall";
+export const ECOCASH_USSD_HREF = "tel:*151%23";
+
 export const ZIM_PROVINCES = [
   "All provinces",
   "Harare",
@@ -59,6 +64,21 @@ export const LISTING_PLANS: ListingPlan[] = [
       "List services to get client inquiries",
       "Direct WhatsApp lead capture",
       "Pay $3/item whenever you want to list products",
+    ],
+  },
+  {
+    id: "business_listing",
+    name: "Business Listing (EcoCash)",
+    priceUsd: 5,
+    billingCycle: "one-time",
+    productQuota: 1,
+    badge: "Quick List",
+    description: "Pay $5 via EcoCash to 0788723331 to list your business, get verified, and publish your first product.",
+    features: [
+      "Verified 263 Mall Business Shop Card",
+      "Includes 1 active product listing credit",
+      "Unlimited service listings & WhatsApp leads",
+      "Instant EcoCash activation (078 872 3331)",
     ],
   },
   {

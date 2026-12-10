@@ -1,4 +1,10 @@
-export type ListingPlanId = "free_directory" | "pay_per_item" | "starter" | "growth" | "featured_mall";
+export type ListingPlanId =
+  | "free_directory"
+  | "business_listing"
+  | "pay_per_item"
+  | "starter"
+  | "growth"
+  | "featured_mall";
 
 export type PaymentMethod = "EcoCash" | "InnBucks" | "Paynow Card / ZimSwitch" | "Bank Transfer";
 
