@@ -30,6 +30,18 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
+### Live EcoCash Gateway Setup (Paynow Zimbabwe)
+
+To enable live EcoCash USSD PIN prompts on the payer's phone, set these environment variables in `.env.local` (or Vercel → Project Settings → Environment Variables):
+
+```env
+PAYNOW_INTEGRATION_ID=your_paynow_integration_id
+PAYNOW_INTEGRATION_KEY=your_paynow_integration_key
+NEXT_PUBLIC_APP_URL=https://your-site.vercel.app
+```
+
+When Paynow keys are omitted, `/pay-ecocash` and the checkout modal run in Sandbox + Direct EcoCash (`0788723331`) mode.
+
 ### Demo Business Sign-In
 
 Visit `/business/signin` and use the quick sign-in button or:

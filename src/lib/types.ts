@@ -136,6 +136,22 @@ export interface PaymentReceipt {
   createdAt: string;
 }
 
+export interface PaymentIntent {
+  id: string;
+  businessId: string;
+  planId: ListingPlanId;
+  productId?: string;
+  amountUsd: number;
+  phone: string;
+  reference: string;
+  pollUrl?: string;
+  instructions?: string;
+  mode: "paynow_live" | "sandbox_demo";
+  status: "pending" | "paid" | "failed" | "cancelled";
+  receiptId?: string;
+  createdAt: string;
+}
+
 export interface ZimMallDB {
   businesses: Business[];
   products: Product[];
@@ -143,4 +159,5 @@ export interface ZimMallDB {
   news: NewsArticle[];
   orders: OrderLead[];
   receipts: PaymentReceipt[];
+  paymentIntents?: PaymentIntent[];
 }

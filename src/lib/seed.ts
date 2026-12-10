@@ -530,5 +530,6 @@ export function createSeedData(): ZimMallDB {
         createdAt: "2026-12-02T10:15:00.000Z",
       },
     ],
+    paymentIntents: [],
   };
 }
