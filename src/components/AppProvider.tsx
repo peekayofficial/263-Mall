@@ -53,15 +53,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
-    refreshSession();
-    try {
-      const saved = localStorage.getItem("zimmall_cart_v1");
-      if (saved) {
-        setCart(JSON.parse(saved) as CartItem[]);
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/auth/me", { cache: "no-store" });
+        if (res.ok && active) {
+          const data = (await res.json()) as { business: Omit<Business, "passwordHash"> | null };
+          setSignedInBusiness(data.business);
+        }
+      } catch {
+        // ignore network glitches
       }
-    } catch {
-      // ignore
-    }
+
+      try {
+        const saved = localStorage.getItem("zimmall_cart_v1");
+        if (saved && active) {
+          setCart(JSON.parse(saved) as CartItem[]);
+        }
+      } catch {
+        // ignore
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {

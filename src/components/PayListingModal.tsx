@@ -40,14 +40,6 @@ export function PayListingModal({
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState<PaymentReceipt | null>(null);
 
-  React.useEffect(() => {
-    if (open) {
-      setSelectedPlan(defaultPlanId);
-      setReceipt(null);
-      setError("");
-    }
-  }, [open, defaultPlanId]);
-
   if (!open) return null;
 
   const plan = getPlanById(selectedPlan);

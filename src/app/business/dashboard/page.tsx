@@ -120,9 +120,36 @@ export default function BusinessDashboardPage() {
   };
 
   useEffect(() => {
-    loadDashboard();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/business/dashboard", { cache: "no-store" });
+        if (res.status === 401) {
+          router.replace("/business/signin");
+          return;
+        }
+        if (!res.ok) throw new Error("Failed to load");
+        const payload = (await res.json()) as DashboardPayload;
+        if (!active) return;
+        setData(payload);
+        setTagline(payload.business.tagline);
+        setDescription(payload.business.description);
+        setAddress(payload.business.address);
+        setPhone(payload.business.phone);
+        setWhatsappNumber(payload.business.whatsappNumber);
+        setHours(payload.business.hours);
+        setWebsite(payload.business.website || "");
+      } catch {
+        if (active) setError("Could not load merchant dashboard.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   const handleSignOut = async () => {
     await fetch("/api/auth/me", { method: "POST" });
@@ -909,27 +936,30 @@ export default function BusinessDashboardPage() {
         )}
       </main>
 
-      <PayListingModal
-        open={payOpen}
-        onClose={() => setPayOpen(false)}
-        defaultPlanId={payDefaultPlan}
-        pendingProductId={pendingProduct.id}
-        pendingProductTitle={pendingProduct.title}
-        onSuccess={({ business: updatedBiz, products: updatedProds, receipt }) => {
-          setData((prev) =>
-            prev
-              ? {
-                  ...prev,
-                  business: updatedBiz,
-                  products: updatedProds,
-                  receipts: [receipt, ...prev.receipts],
-                }
-              : prev
-          );
-          setNotice(`Payment ${receipt.reference} confirmed ($${receipt.amountUsd})!`);
-          refreshSession();
-        }}
-      />
+      {payOpen && (
+        <PayListingModal
+          key={`${payDefaultPlan}-${pendingProduct.id || "plan"}`}
+          open={payOpen}
+          onClose={() => setPayOpen(false)}
+          defaultPlanId={payDefaultPlan}
+          pendingProductId={pendingProduct.id}
+          pendingProductTitle={pendingProduct.title}
+          onSuccess={({ business: updatedBiz, products: updatedProds, receipt }) => {
+            setData((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    business: updatedBiz,
+                    products: updatedProds,
+                    receipts: [receipt, ...prev.receipts],
+                  }
+                : prev
+            );
+            setNotice(`Payment ${receipt.reference} confirmed ($${receipt.amountUsd})!`);
+            refreshSession();
+          }}
+        />
+      )}
       <Footer />
     </div>
   );

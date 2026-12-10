@@ -35,7 +35,8 @@ export async function getSessionBusiness(): Promise<Omit<Business, "passwordHash
   const db = await readDB();
   const biz = db.businesses.find((b) => b.id === businessId);
   if (!biz) return null;
-  const { passwordHash: _ignored, ...safeBiz } = biz;
+  const { passwordHash, ...safeBiz } = biz;
+  void passwordHash;
   return safeBiz;
 }
 
@@ -44,6 +45,7 @@ export function getSessionCookieName(): string {
 }
 
 export function sanitizeBusiness(biz: Business): Omit<Business, "passwordHash"> {
-  const { passwordHash: _ignored, ...safeBiz } = biz;
+  const { passwordHash, ...safeBiz } = biz;
+  void passwordHash;
   return safeBiz;
 }
