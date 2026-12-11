@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/components/AppProvider";
+import { BottomNav } from "@/components/BottomNav";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -16,9 +17,21 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "263 Mall — Shop. Discover. Connect. | Zimbabwe Marketplace & Business Hub",
+  title: "263 Mall — Everyday Zimbabwe SuperApp & Marketplace",
   description:
-    "Order products online via WhatsApp with zero buyer fees, discover verified Zimbabwean businesses and services, and read ZimBusiness News. Featuring Print Circuit.",
+    "Shop local products via WhatsApp with zero buyer fees, discover nearby Zimbabwean businesses and services, pay essentials, and read ZimBusiness News.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "263 Mall",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#240540",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({
@@ -28,8 +41,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${jakarta.variable} ${jetbrains.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-[#faf9fc] text-[#1a0b2e]">
-        <AppProvider>{children}</AppProvider>
+      <body className="min-h-full flex flex-col bg-[#faf9fc] pb-16 text-[#1a0b2e] md:pb-0">
+        <AppProvider>
+          {children}
+          <BottomNav />
+        </AppProvider>
       </body>
     </html>
   );

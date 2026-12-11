@@ -20,6 +20,7 @@ export function CartDrawer() {
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [deliveryLocation, setDeliveryLocation] = useState("");
+  const [fulfillmentMethod, setFulfillmentMethod] = useState<"delivery" | "pickup">("delivery");
   const [notes, setNotes] = useState("");
   const [submittingBiz, setSubmittingBiz] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -71,6 +72,7 @@ export function CartDrawer() {
           customerName,
           customerPhone,
           deliveryLocation: deliveryLocation || "Harare (To confirm)",
+          fulfillmentMethod,
           notes,
           items: group.items.map((i) => ({
             id: i.product.id,
@@ -207,6 +209,30 @@ export function CartDrawer() {
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   className="w-full rounded-lg border border-[#e6e0ee] bg-white px-3 py-2 text-sm outline-none focus:border-[#3b0a66]"
                 />
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setFulfillmentMethod("delivery")}
+                    className={`rounded-lg border py-2 text-xs font-bold ${
+                      fulfillmentMethod === "delivery"
+                        ? "border-[#3b0a66] bg-[#3b0a66] text-white"
+                        : "border-[#e6e0ee] bg-white text-[#5b516a]"
+                    }`}
+                  >
+                    Delivery
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFulfillmentMethod("pickup")}
+                    className={`rounded-lg border py-2 text-xs font-bold ${
+                      fulfillmentMethod === "pickup"
+                        ? "border-[#3b0a66] bg-[#3b0a66] text-white"
+                        : "border-[#e6e0ee] bg-white text-[#5b516a]"
+                    }`}
+                  >
+                    Collection / Pickup
+                  </button>
+                </div>
                 <input
                   type="text"
                   placeholder="Delivery area or Collection (e.g. Avondale, Harare)"

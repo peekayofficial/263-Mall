@@ -28,6 +28,11 @@ export async function POST(req: NextRequest) {
       quoteOnly?: boolean;
       turnaround?: string;
       image?: string;
+      images?: string[];
+      deliveryFeeUsd?: number;
+      stockCount?: number | null;
+      deliveryAvailable?: boolean;
+      collectionAvailable?: boolean;
     };
 
     const title = (body.title || "").trim();
@@ -60,6 +65,9 @@ export async function POST(req: NextRequest) {
         biz.paidProductCredits -= 1;
       }
 
+      const gallery = (body.images || []).map((u) => u.trim()).filter(Boolean);
+      const primaryImage = body.image?.trim() || gallery[0] || "/images/products-showcase.jpg";
+
       const product: Product = {
         id: `prod-${crypto.randomUUID().slice(0, 8)}`,
         businessId: biz.id,
@@ -70,9 +78,16 @@ export async function POST(req: NextRequest) {
         unitLabel: (body.unitLabel || "Unit").trim(),
         quoteOnly: Boolean(body.quoteOnly),
         turnaround: (body.turnaround || "2–3 working days").trim(),
-        image: body.image || "/images/products-showcase.jpg",
+        image: primaryImage,
+        images: gallery.length > 0 ? gallery : [primaryImage],
         inStock: true,
+        stockCount: body.stockCount ?? null,
+        deliveryAvailable: body.deliveryAvailable ?? true,
+        collectionAvailable: body.collectionAvailable ?? true,
+        deliveryFeeUsd: body.deliveryFeeUsd ? Number(body.deliveryFeeUsd) : 0,
         featured: biz.planId === "featured_mall",
+        sponsored: biz.planId === "featured_mall",
+        views: 0,
         listingStatus: canPublishNow ? "active" : "pending_payment",
         createdAt: new Date().toISOString(),
       };

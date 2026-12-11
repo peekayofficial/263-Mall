@@ -1,0 +1,17 @@
+{
+  "name": "263 Mall — Zimbabwe Everyday SuperApp",
+  "short_name": "263 Mall",
+  "description": "Shop products, find nearby Zimbabwean businesses, pay bills, and order via WhatsApp.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf9fc",
+  "theme_color": "#240540",
+  "icons": [
+    {
+      "src": "/zimmall-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

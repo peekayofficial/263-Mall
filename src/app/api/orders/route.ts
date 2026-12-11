@@ -1,17 +1,43 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { updateDB } from "@/lib/db";
+import { getSessionUser } from "@/lib/auth";
+import { readDB, updateDB } from "@/lib/db";
 import { buildWhatsAppUrl } from "@/lib/plans";
 import { OrderLead } from "@/lib/types";
 
+export async function GET() {
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json({ orders: [] });
+  }
+
+  const db = await readDB();
+  const phoneDigits = user.phone.replace(/\D/g, "").slice(-7);
+  const orders = db.orders
+    .filter((o) => {
+      if (o.buyerUserId && o.buyerUserId === user.id) return true;
+      if (phoneDigits && o.customerPhone.replace(/\D/g, "").endsWith(phoneDigits)) return true;
+      return false;
+    })
+    .map((o) => ({
+      ...o,
+      businessName: db.businesses.find((b) => b.id === o.businessId)?.name || "263 Mall Seller",
+    }))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  return NextResponse.json({ orders });
+}
+
 export async function POST(req: NextRequest) {
   try {
+    const user = await getSessionUser();
     const body = (await req.json()) as {
       businessId?: string;
       type?: "product_order" | "service_inquiry";
       customerName?: string;
       customerPhone?: string;
       deliveryLocation?: string;
+      fulfillmentMethod?: "delivery" | "pickup";
       notes?: string;
       items?: {
         id: string;
@@ -23,8 +49,8 @@ export async function POST(req: NextRequest) {
     };
 
     const businessId = body.businessId || "";
-    const customerName = (body.customerName || "").trim();
-    const customerPhone = (body.customerPhone || "").trim();
+    const customerName = (body.customerName || user?.name || "").trim();
+    const customerPhone = (body.customerPhone || user?.phone || "").trim();
     const deliveryLocation = (body.deliveryLocation || "").trim();
     const items = body.items || [];
 
@@ -47,14 +73,16 @@ export async function POST(req: NextRequest) {
       const order: OrderLead = {
         id: `ord-${crypto.randomUUID().slice(0, 8)}`,
         businessId: biz.id,
+        buyerUserId: user?.id,
         type: body.type || "product_order",
         customerName,
         customerPhone,
-        deliveryLocation: deliveryLocation || "Harare (To confirm)",
+        deliveryLocation: deliveryLocation || `${biz.city} (To confirm)`,
+        fulfillmentMethod: body.fulfillmentMethod || "delivery",
         notes: (body.notes || "").trim(),
         items,
         totalUsd,
-        status: "sent_to_whatsapp",
+        status: "pending",
         createdAt: new Date().toISOString(),
       };
 
@@ -74,8 +102,9 @@ export async function POST(req: NextRequest) {
         ),
         "",
         totalUsd > 0 ? `*Estimated Total:* $${totalUsd.toFixed(2)} USD` : `*Pricing:* Quote Requested`,
+        `*Fulfillment:* ${order.fulfillmentMethod === "pickup" ? "Collection / Pickup" : "Delivery"}`,
         `*Buyer:* ${customerName} (${customerPhone})`,
-        `*Location / Delivery:* ${order.deliveryLocation}`,
+        `*Location:* ${order.deliveryLocation}`,
         order.notes ? `*Notes:* ${order.notes}` : "",
         "",
         "Sent free via 263 Mall — Shop. Discover. Connect.",

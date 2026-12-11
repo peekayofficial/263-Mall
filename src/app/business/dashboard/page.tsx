@@ -5,11 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   BadgeCheck,
+  BarChart3,
   CheckCircle2,
   CreditCard,
   ExternalLink,
+  Eye,
   LogOut,
   MessageCircle,
+  MessageSquare,
   Newspaper,
   Package,
   Plus,
@@ -31,15 +34,17 @@ import {
 } from "@/lib/plans";
 import {
   Business,
+  InAppMessage,
   ListingPlanId,
   NewsArticle,
   OrderLead,
+  OrderStatus,
   PaymentReceipt,
   Product,
   Service,
 } from "@/lib/types";
 
-type DashTab = "leads" | "products" | "services" | "billing" | "profile";
+type DashTab = "leads" | "messages" | "products" | "services" | "billing" | "profile";
 
 interface DashboardPayload {
   business: Omit<Business, "passwordHash">;
@@ -48,6 +53,13 @@ interface DashboardPayload {
   orders: OrderLead[];
   receipts: PaymentReceipt[];
   news: NewsArticle[];
+  messages: InAppMessage[];
+  analytics: {
+    realSalesUsd: number;
+    totalProductViews: number;
+    activeProducts: number;
+    totalOrders: number;
+  };
 }
 
 export default function BusinessDashboardPage() {
@@ -72,6 +84,9 @@ export default function BusinessDashboardPage() {
   const [prodPrice, setProdPrice] = useState("25");
   const [prodUnit, setProdUnit] = useState("Unit");
   const [prodTurnaround, setProdTurnaround] = useState("2–3 working days");
+  const [prodDeliveryFee, setProdDeliveryFee] = useState("0");
+  const [prodStockCount, setProdStockCount] = useState("");
+  const [prodImagesText, setProdImagesText] = useState("");
   const [prodQuoteOnly, setProdQuoteOnly] = useState(false);
 
   // New Service Form
@@ -85,10 +100,13 @@ export default function BusinessDashboardPage() {
   const [tagline, setTagline] = useState("");
   const [description, setDescription] = useState("");
   const [address, setAddress] = useState("");
+  const [suburb, setSuburb] = useState("");
+  const [city, setCity] = useState("");
   const [phone, setPhone] = useState("");
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [hours, setHours] = useState("");
   const [website, setWebsite] = useState("");
+  const [verificationDocRef, setVerificationDocRef] = useState("");
 
   // News Form
   const [newsTitle, setNewsTitle] = useState("");
@@ -108,10 +126,13 @@ export default function BusinessDashboardPage() {
       setTagline(payload.business.tagline);
       setDescription(payload.business.description);
       setAddress(payload.business.address);
+      setSuburb(payload.business.suburb);
+      setCity(payload.business.city);
       setPhone(payload.business.phone);
       setWhatsappNumber(payload.business.whatsappNumber);
       setHours(payload.business.hours);
       setWebsite(payload.business.website || "");
+      setVerificationDocRef(payload.business.verificationDocRef || "");
     } catch {
       setError("Could not load merchant dashboard.");
     } finally {
@@ -135,10 +156,13 @@ export default function BusinessDashboardPage() {
         setTagline(payload.business.tagline);
         setDescription(payload.business.description);
         setAddress(payload.business.address);
+        setSuburb(payload.business.suburb);
+        setCity(payload.business.city);
         setPhone(payload.business.phone);
         setWhatsappNumber(payload.business.whatsappNumber);
         setHours(payload.business.hours);
         setWebsite(payload.business.website || "");
+        setVerificationDocRef(payload.business.verificationDocRef || "");
       } catch {
         if (active) setError("Could not load merchant dashboard.");
       } finally {
@@ -157,7 +181,7 @@ export default function BusinessDashboardPage() {
     router.push("/business/signin");
   };
 
-  const handleOrderStatus = async (orderId: string, status: OrderLead["status"]) => {
+  const handleOrderStatus = async (orderId: string, status: OrderStatus) => {
     const res = await fetch("/api/business/dashboard", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -175,6 +199,11 @@ export default function BusinessDashboardPage() {
     e.preventDefault();
     setError("");
     setNotice("");
+    const images = prodImagesText
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
     const res = await fetch("/api/products", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -185,6 +214,9 @@ export default function BusinessDashboardPage() {
         priceUsd: Number(prodPrice),
         unitLabel: prodUnit,
         turnaround: prodTurnaround,
+        deliveryFeeUsd: Number(prodDeliveryFee || 0),
+        stockCount: prodStockCount ? Number(prodStockCount) : null,
+        images,
         quoteOnly: prodQuoteOnly,
       }),
     });
@@ -200,6 +232,7 @@ export default function BusinessDashboardPage() {
 
     setProdTitle("");
     setProdDesc("");
+    setProdImagesText("");
     await loadDashboard();
 
     if (resData.requiresPayment) {
@@ -210,6 +243,15 @@ export default function BusinessDashboardPage() {
     } else {
       setNotice(`"${resData.product.title}" is now live in the 263 Mall marketplace!`);
     }
+  };
+
+  const handleToggleStock = async (prod: Product) => {
+    await fetch(`/api/products/${prod.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ inStock: !prod.inStock }),
+    });
+    await loadDashboard();
   };
 
   const handleDeleteProduct = async (id: string) => {
@@ -260,10 +302,13 @@ export default function BusinessDashboardPage() {
         tagline,
         description,
         address,
+        suburb,
+        city,
         phone,
         whatsappNumber,
         hours,
         website,
+        verificationDocRef,
       }),
     });
     if (!res.ok) {
@@ -306,16 +351,15 @@ export default function BusinessDashboardPage() {
       <div className="flex min-h-screen flex-col">
         <Navbar />
         <div className="flex-1 p-12 text-center text-sm font-semibold text-[#5b516a]">
-          Loading merchant dashboard...
+          Loading seller dashboard...
         </div>
         <Footer />
       </div>
     );
   }
 
-  const { business, products, services, orders, receipts } = data;
+  const { business, products, services, orders, receipts, messages, analytics } = data;
   const plan = getPlanById(business.planId);
-  const activeProductCount = products.filter((p) => p.listingStatus === "active").length;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -346,8 +390,7 @@ export default function BusinessDashboardPage() {
                 </span>
               </div>
               <p className="mt-1 text-xs text-[#5b516a]">
-                {activeProductCount} active products · {services.length} services · {orders.length}{" "}
-                WhatsApp leads ·{" "}
+                {business.suburb}, {business.city} ·{" "}
                 {plan.productQuota === -1
                   ? "Unlimited product quota"
                   : `${business.paidProductCredits} paid product credit(s)`}
@@ -360,14 +403,14 @@ export default function BusinessDashboardPage() {
               href={`/businesses/${business.slug}`}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#e6e0ee] px-4 py-2 text-xs font-bold text-[#1a0b2e] hover:border-[#3b0a66]"
             >
-              <span>View Live Storefront</span>
+              <span>View Storefront</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
             <button
               type="button"
               onClick={() => {
                 setPendingProduct({});
-                setPayDefaultPlan("starter");
+                setPayDefaultPlan("business_listing");
                 setPayOpen(true);
               }}
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#f5a623] px-4 py-2 text-xs font-extrabold text-[#1a0b2e] hover:bg-[#df9011]"
@@ -386,7 +429,46 @@ export default function BusinessDashboardPage() {
           </div>
         </div>
 
-        {/* Notifications */}
+        {/* Real Seller Analytics Row (Computed Strictly from DB Records) */}
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-2xl border border-[#e6e0ee] bg-white p-4">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-[#64748b]">
+              <BarChart3 className="h-3.5 w-3.5 text-[#3b0a66]" />
+              <span>Order Volume</span>
+            </p>
+            <p className="mt-1 font-mono text-2xl font-black text-[#1a0b2e]">
+              ${analytics.realSalesUsd.toFixed(2)}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#e6e0ee] bg-white p-4">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-[#64748b]">
+              <Package className="h-3.5 w-3.5 text-[#3b0a66]" />
+              <span>Active Products</span>
+            </p>
+            <p className="mt-1 font-mono text-2xl font-black text-[#1a0b2e]">
+              {analytics.activeProducts}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#e6e0ee] bg-white p-4">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-[#64748b]">
+              <MessageCircle className="h-3.5 w-3.5 text-[#15803d]" />
+              <span>Orders &amp; Leads</span>
+            </p>
+            <p className="mt-1 font-mono text-2xl font-black text-[#1a0b2e]">
+              {analytics.totalOrders}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#e6e0ee] bg-white p-4">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-[#64748b]">
+              <Eye className="h-3.5 w-3.5 text-[#f5a623]" />
+              <span>Product Views</span>
+            </p>
+            <p className="mt-1 font-mono text-2xl font-black text-[#1a0b2e]">
+              {analytics.totalProductViews}
+            </p>
+          </div>
+        </div>
+
         {notice && (
           <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#15803d]/30 bg-[#15803d]/10 px-4 py-3 text-xs font-bold text-[#15803d]">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -403,11 +485,12 @@ export default function BusinessDashboardPage() {
         <div className="mt-6 flex flex-wrap gap-2 border-b border-[#e6e0ee] pb-3">
           {(
             [
-              { id: "leads", label: `Client Leads (${orders.length})`, icon: MessageCircle },
-              { id: "products", label: `Products (${products.length})`, icon: Package },
+              { id: "leads", label: `Orders (${orders.length})`, icon: MessageCircle },
+              { id: "messages", label: `In-App Inbox (${messages.length})`, icon: MessageSquare },
+              { id: "products", label: `Inventory (${products.length})`, icon: Package },
               { id: "services", label: `Services (${services.length})`, icon: Wrench },
-              { id: "billing", label: `Listing Plans & Receipts`, icon: Receipt },
-              { id: "profile", label: `Store Profile & News`, icon: Settings },
+              { id: "billing", label: `Plans & Receipts`, icon: Receipt },
+              { id: "profile", label: `Storefront & News`, icon: Settings },
             ] as const
           ).map(({ id, label, icon: Icon }) => (
             <button
@@ -426,13 +509,12 @@ export default function BusinessDashboardPage() {
           ))}
         </div>
 
-        {/* Tab 1: Leads */}
+        {/* Tab 1: Orders & Tracking */}
         {tab === "leads" && (
           <section className="mt-6 space-y-4">
             {orders.length === 0 ? (
               <div className="rounded-2xl border border-[#e6e0ee] bg-white p-10 text-center text-sm text-[#5b516a]">
-                No WhatsApp orders or client inquiries yet. Share your storefront link to start
-                receiving leads.
+                No orders or inquiries received yet.
               </div>
             ) : (
               orders.map((ord) => (
@@ -443,7 +525,7 @@ export default function BusinessDashboardPage() {
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs font-bold text-[#3b0a66]">{ord.id}</span>
-                      <span className="rounded-full bg-[#faf9fc] px-2.5 py-0.5 text-[11px] font-bold text-[#5b516a] border border-[#e6e0ee]">
+                      <span className="rounded-full border border-[#e6e0ee] bg-[#faf9fc] px-2.5 py-0.5 text-[11px] font-bold text-[#5b516a]">
                         {ord.type === "service_inquiry" ? "Service Inquiry" : "Product Order"}
                       </span>
                       <span className="text-xs text-[#5b516a]">
@@ -458,7 +540,9 @@ export default function BusinessDashboardPage() {
                       {ord.items.map((item, idx) => (
                         <li key={idx}>
                           • {item.title} ×{item.quantity}{" "}
-                          {item.quoteOnly ? "(Quote)" : `($${(item.priceUsd * item.quantity).toFixed(2)})`}
+                          {item.quoteOnly
+                            ? "(Quote)"
+                            : `($${(item.priceUsd * item.quantity).toFixed(2)})`}
                         </li>
                       ))}
                     </ul>
@@ -470,26 +554,26 @@ export default function BusinessDashboardPage() {
                   <div className="flex flex-wrap items-center gap-3">
                     <select
                       value={ord.status}
-                      onChange={(e) =>
-                        handleOrderStatus(ord.id, e.target.value as OrderLead["status"])
-                      }
+                      onChange={(e) => handleOrderStatus(ord.id, e.target.value as OrderStatus)}
                       className="rounded-lg border border-[#e6e0ee] bg-[#faf9fc] px-3 py-2 text-xs font-bold text-[#1a0b2e]"
                     >
-                      <option value="sent_to_whatsapp">New WhatsApp Lead</option>
-                      <option value="contacted">Contacted</option>
-                      <option value="completed">Completed</option>
+                      <option value="pending">Pending</option>
+                      <option value="confirmed">Confirmed</option>
+                      <option value="processing">Processing</option>
+                      <option value="dispatched">Dispatched</option>
+                      <option value="delivered">Delivered</option>
                     </select>
                     <a
                       href={buildWhatsAppUrl(
                         ord.customerPhone,
-                        `Hello ${ord.customerName}, following up from ${business.name} on your 263 Mall inquiry (${ord.id}).`
+                        `Hello ${ord.customerName}, update from ${business.name} on your 263 Mall order (${ord.id}).`
                       )}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-lg bg-[#15803d] px-3.5 py-2 text-xs font-bold text-white"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
-                      <span>Reply WhatsApp</span>
+                      <span>WhatsApp Buyer</span>
                     </a>
                   </div>
                 </div>
@@ -498,17 +582,34 @@ export default function BusinessDashboardPage() {
           </section>
         )}
 
-        {/* Tab 2: Paid Products */}
+        {/* Tab: In-App Messages */}
+        {tab === "messages" && (
+          <section className="mt-6 space-y-3">
+            {messages.length === 0 ? (
+              <div className="rounded-2xl border border-[#e6e0ee] bg-white p-8 text-center text-sm text-[#5b516a]">
+                No in-app buyer messages yet.
+              </div>
+            ) : (
+              messages.map((m) => (
+                <div key={m.id} className="rounded-2xl border border-[#e6e0ee] bg-white p-4 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-extrabold text-[#1a0b2e]">
+                      {m.senderName} ({m.senderContact})
+                    </span>
+                    <span className="text-[#64748b]">{new Date(m.createdAt).toLocaleString()}</span>
+                  </div>
+                  <p className="mt-1 text-sm text-[#3f3350]">{m.body}</p>
+                </div>
+              ))
+            )}
+          </section>
+        )}
+
+        {/* Tab 2: Paid Products & Inventory */}
         {tab === "products" && (
           <section className="mt-6 grid gap-8 lg:grid-cols-12">
             <div className="rounded-2xl border border-[#e6e0ee] bg-white p-6 lg:col-span-5">
-              <h2 className="text-base font-extrabold text-[#1a0b2e]">List a New Product</h2>
-              <p className="mt-1 text-xs text-[#5b516a]">
-                {plan.productQuota === -1 || business.paidProductCredits > 0
-                  ? "Publishes immediately using your active plan / listing credit."
-                  : "Products require a $3 listing fee (or a monthly plan) to go live."}
-              </p>
-
+              <h2 className="text-base font-extrabold text-[#1a0b2e]">Add Product to Inventory</h2>
               <form onSubmit={handleCreateProduct} className="mt-4 space-y-3">
                 <input
                   type="text"
@@ -548,6 +649,31 @@ export default function BusinessDashboardPage() {
                     className="w-full rounded-xl border border-[#e6e0ee] px-3 py-2 text-sm"
                   />
                 </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="Delivery fee USD"
+                    value={prodDeliveryFee}
+                    onChange={(e) => setProdDeliveryFee(e.target.value)}
+                    className="w-full rounded-xl border border-[#e6e0ee] px-3 py-2 text-sm"
+                  />
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="Stock qty (optional)"
+                    value={prodStockCount}
+                    onChange={(e) => setProdStockCount(e.target.value)}
+                    className="w-full rounded-xl border border-[#e6e0ee] px-3 py-2 text-sm"
+                  />
+                </div>
+                <input
+                  type="text"
+                  placeholder="Image URLs (comma-separated, optional)"
+                  value={prodImagesText}
+                  onChange={(e) => setProdImagesText(e.target.value)}
+                  className="w-full rounded-xl border border-[#e6e0ee] px-3 py-2 text-sm"
+                />
                 <input
                   type="text"
                   placeholder="Turnaround (e.g. 2–3 working days)"
@@ -582,62 +708,67 @@ export default function BusinessDashboardPage() {
             </div>
 
             <div className="space-y-3 lg:col-span-7">
-              {products.length === 0 ? (
-                <div className="rounded-2xl border border-[#e6e0ee] bg-white p-8 text-center text-sm text-[#5b516a]">
-                  You haven&apos;t added any products yet.
-                </div>
-              ) : (
-                products.map((prod) => (
-                  <div
-                    key={prod.id}
-                    className="flex flex-col justify-between gap-3 rounded-2xl border border-[#e6e0ee] bg-white p-4 sm:flex-row sm:items-center"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
-                            prod.listingStatus === "active"
-                              ? "bg-[#15803d]/10 text-[#15803d]"
-                              : "bg-[#f5a623]/25 text-[#8a5700]"
-                          }`}
-                        >
-                          {prod.listingStatus === "active" ? "Active in Mall" : "Pending Listing Fee"}
-                        </span>
-                        <span className="text-xs font-semibold text-[#5b516a]">
-                          {prod.category}
-                        </span>
-                      </div>
-                      <h3 className="mt-1 text-sm font-extrabold text-[#1a0b2e]">{prod.title}</h3>
-                      <p className="font-mono text-xs font-bold text-[#3b0a66]">
-                        ${prod.priceUsd} USD · {prod.unitLabel}
-                      </p>
+              {products.map((prod) => (
+                <div
+                  key={prod.id}
+                  className="flex flex-col justify-between gap-3 rounded-2xl border border-[#e6e0ee] bg-white p-4 sm:flex-row sm:items-center"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                          prod.listingStatus === "active"
+                            ? "bg-[#15803d]/10 text-[#15803d]"
+                            : "bg-[#f5a623]/25 text-[#8a5700]"
+                        }`}
+                      >
+                        {prod.listingStatus === "active" ? "Active" : "Pending Fee"}
+                      </span>
+                      <span className="text-xs font-semibold text-[#5b516a]">
+                        {prod.views || 0} views
+                      </span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      {prod.listingStatus === "pending_payment" && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPendingProduct({ id: prod.id, title: prod.title });
-                            setPayDefaultPlan("pay_per_item");
-                            setPayOpen(true);
-                          }}
-                          className="rounded-lg bg-[#f5a623] px-3 py-2 text-xs font-extrabold text-[#1a0b2e]"
-                        >
-                          Pay $3 &amp; Publish
-                        </button>
-                      )}
+                    <h3 className="mt-1 text-sm font-extrabold text-[#1a0b2e]">{prod.title}</h3>
+                    <p className="font-mono text-xs font-bold text-[#3b0a66]">
+                      ${prod.priceUsd} USD · {prod.unitLabel}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleStock(prod)}
+                      className={`rounded-lg border px-2.5 py-1.5 text-xs font-bold ${
+                        prod.inStock
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                          : "border-red-200 bg-red-50 text-red-700"
+                      }`}
+                    >
+                      {prod.inStock ? "In Stock" : "Out of Stock"}
+                    </button>
+                    {prod.listingStatus === "pending_payment" && (
                       <button
                         type="button"
-                        onClick={() => handleDeleteProduct(prod.id)}
-                        className="rounded-lg border border-[#e6e0ee] p-2 text-red-600 hover:bg-red-50"
-                        aria-label="Delete product"
+                        onClick={() => {
+                          setPendingProduct({ id: prod.id, title: prod.title });
+                          setPayDefaultPlan("pay_per_item");
+                          setPayOpen(true);
+                        }}
+                        className="rounded-lg bg-[#f5a623] px-3 py-1.5 text-xs font-extrabold text-[#1a0b2e]"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        Pay $3 &amp; Publish
                       </button>
-                    </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteProduct(prod.id)}
+                      className="rounded-lg border border-[#e6e0ee] p-2 text-red-600 hover:bg-red-50"
+                      aria-label="Delete product"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   </div>
-                ))
-              )}
+                </div>
+              ))}
             </div>
           </section>
         )}
@@ -647,9 +778,6 @@ export default function BusinessDashboardPage() {
           <section className="mt-6 grid gap-8 lg:grid-cols-12">
             <div className="rounded-2xl border border-[#e6e0ee] bg-white p-6 lg:col-span-5">
               <h2 className="text-base font-extrabold text-[#1a0b2e]">Add a Client Service</h2>
-              <p className="mt-1 text-xs text-[#5b516a]">
-                Services are included with your business directory profile to help you win clients.
-              </p>
               <form onSubmit={handleCreateService} className="mt-4 space-y-3">
                 <input
                   type="text"
@@ -736,29 +864,28 @@ export default function BusinessDashboardPage() {
         {/* Tab 4: Listing Plans & Receipts */}
         {tab === "billing" && (
           <section className="mt-6 space-y-8">
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
               {LISTING_PLANS.filter((p) => p.priceUsd > 0).map((p) => (
                 <div
                   key={p.id}
-                  className={`flex flex-col justify-between rounded-2xl border p-5 ${
+                  className={`flex flex-col justify-between rounded-2xl border p-4 ${
                     business.planId === p.id
                       ? "border-[#3b0a66] bg-[#3b0a66]/5"
                       : "border-[#e6e0ee] bg-white"
                   }`}
                 >
                   <div>
-                    <span className="rounded-full bg-[#f5a623]/20 px-2.5 py-0.5 text-[11px] font-extrabold text-[#8a5700]">
+                    <span className="rounded-full bg-[#f5a623]/20 px-2.5 py-0.5 text-[10px] font-extrabold text-[#8a5700]">
                       {p.badge}
                     </span>
-                    <h3 className="mt-3 text-base font-extrabold text-[#1a0b2e]">{p.name}</h3>
-                    <p className="mt-1 font-mono text-2xl font-extrabold text-[#3b0a66]">
+                    <h3 className="mt-2 text-sm font-extrabold text-[#1a0b2e]">{p.name}</h3>
+                    <p className="mt-1 font-mono text-xl font-extrabold text-[#3b0a66]">
                       ${p.priceUsd}
                       <span className="text-xs font-normal text-[#5b516a]">
-                        {p.billingCycle === "monthly" ? "/month" : " once-off"}
+                        {p.billingCycle === "monthly" ? "/mo" : " once"}
                       </span>
                     </p>
-                    <p className="mt-2 text-xs text-[#5b516a]">{p.description}</p>
-                    <ul className="mt-4 space-y-1.5 text-xs text-[#2c1f3d]">
+                    <ul className="mt-3 space-y-1 text-[11px] text-[#2c1f3d]">
                       {p.features.map((f) => (
                         <li key={f}>✓ {f}</li>
                       ))}
@@ -771,9 +898,9 @@ export default function BusinessDashboardPage() {
                       setPayDefaultPlan(p.id);
                       setPayOpen(true);
                     }}
-                    className="mt-5 w-full rounded-xl bg-[#3b0a66] py-2.5 text-xs font-bold text-white hover:bg-[#240540]"
+                    className="mt-4 w-full rounded-xl bg-[#3b0a66] py-2 text-xs font-bold text-white"
                   >
-                    {business.planId === p.id ? "Renew / Add Credit" : `Select ${p.name}`}
+                    {business.planId === p.id ? "Renew" : "Select"}
                   </button>
                 </div>
               ))}
@@ -828,7 +955,9 @@ export default function BusinessDashboardPage() {
               onSubmit={handleSaveProfile}
               className="space-y-3 rounded-2xl border border-[#e6e0ee] bg-white p-6"
             >
-              <h2 className="text-base font-extrabold text-[#1a0b2e]">Business Profile Details</h2>
+              <h2 className="text-base font-extrabold text-[#1a0b2e]">
+                Business Profile &amp; Verification
+              </h2>
               <input
                 type="text"
                 value={tagline}
@@ -843,11 +972,27 @@ export default function BusinessDashboardPage() {
                 placeholder="About your business"
                 className="w-full rounded-xl border border-[#e6e0ee] px-3 py-2 text-sm"
               />
+              <div className="grid grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  value={suburb}
+                  onChange={(e) => setSuburb(e.target.value)}
+                  placeholder="Suburb"
+                  className="w-full rounded-xl border border-[#e6e0ee] px-3 py-2 text-sm"
+                />
+                <input
+                  type="text"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="City"
+                  className="w-full rounded-xl border border-[#e6e0ee] px-3 py-2 text-sm"
+                />
+              </div>
               <input
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder="Address"
+                placeholder="Street address"
                 className="w-full rounded-xl border border-[#e6e0ee] px-3 py-2 text-sm"
               />
               <div className="grid grid-cols-2 gap-3">
@@ -878,6 +1023,13 @@ export default function BusinessDashboardPage() {
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
                 placeholder="Website URL"
+                className="w-full rounded-xl border border-[#e6e0ee] px-3 py-2 text-sm"
+              />
+              <input
+                type="text"
+                value={verificationDocRef}
+                onChange={(e) => setVerificationDocRef(e.target.value)}
+                placeholder="ZIMRA / Company Reg Ref (for verification)"
                 className="w-full rounded-xl border border-[#e6e0ee] px-3 py-2 text-sm"
               />
               <button

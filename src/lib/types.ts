@@ -8,6 +8,18 @@ export type ListingPlanId =
 
 export type PaymentMethod = "EcoCash" | "InnBucks" | "Paynow Card / ZimSwitch" | "Bank Transfer";
 
+export type UserRole = "buyer" | "seller" | "both" | "admin";
+
+export type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "processing"
+  | "dispatched"
+  | "delivered"
+  | "sent_to_whatsapp"
+  | "contacted"
+  | "completed";
+
 export interface ListingPlan {
   id: ListingPlanId;
   name: string;
@@ -17,6 +29,40 @@ export interface ListingPlan {
   badge: string;
   description: string;
   features: string[];
+}
+
+export interface SavedMeter {
+  id: string;
+  label: string;
+  provider: "ZESA / ZETDC" | "Harare Water" | "DStv" | "GOtv" | "Econet";
+  accountNumber: string;
+}
+
+export interface EssentialReminder {
+  id: string;
+  title: string;
+  category: "Electricity" | "Airtime" | "Internet" | "DStv" | "Water";
+  dayOfMonth: number;
+  enabled: boolean;
+}
+
+export interface UserAccount {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  role: UserRole;
+  activeMode: "buyer" | "seller";
+  province: string;
+  city: string;
+  suburb: string;
+  businessId?: string;
+  savedProductIds: string[];
+  savedBusinessIds: string[];
+  savedMeters: SavedMeter[];
+  reminders: EssentialReminder[];
+  passwordHash: string;
+  createdAt: string;
 }
 
 export interface Business {
@@ -36,6 +82,11 @@ export interface Business {
   city: string;
   suburb: string;
   address: string;
+  lat?: number;
+  lng?: number;
+  deliveryAvailable?: boolean;
+  pickupAvailable?: boolean;
+  deliveryFeeUsd?: number;
   phone: string;
   secondaryPhone?: string;
   whatsappNumber: string; // digits only e.g. 263788723331
@@ -45,6 +96,8 @@ export interface Business {
   rating: number;
   reviewCount: number;
   verified: boolean;
+  verificationStatus?: "unverified" | "pending" | "verified";
+  verificationDocRef?: string;
   featured: boolean;
   planId: ListingPlanId;
   planExpiresAt?: string;
@@ -68,8 +121,15 @@ export interface Product {
   quoteOnly: boolean;
   turnaround: string;
   image: string;
+  images?: string[];
   inStock: boolean;
+  stockCount?: number | null;
+  deliveryAvailable?: boolean;
+  collectionAvailable?: boolean;
+  deliveryFeeUsd?: number;
   featured: boolean;
+  sponsored?: boolean;
+  views?: number;
   listingStatus: "active" | "pending_payment";
   paidReceiptId?: string;
   createdAt: string;
@@ -85,6 +145,29 @@ export interface Service {
   turnaround: string;
   highlights: string[];
   active: boolean;
+  createdAt: string;
+}
+
+export interface Review {
+  id: string;
+  businessId: string;
+  productId?: string;
+  userId?: string;
+  authorName: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
+export interface InAppMessage {
+  id: string;
+  businessId: string;
+  userId?: string;
+  senderName: string;
+  senderContact: string;
+  senderRole: "buyer" | "seller";
+  subject: string;
+  body: string;
   createdAt: string;
 }
 
@@ -106,10 +189,12 @@ export interface NewsArticle {
 export interface OrderLead {
   id: string;
   businessId: string;
+  buyerUserId?: string;
   type: "product_order" | "service_inquiry";
   customerName: string;
   customerPhone: string;
   deliveryLocation: string;
+  fulfillmentMethod?: "delivery" | "pickup";
   notes: string;
   items: {
     id: string;
@@ -119,7 +204,7 @@ export interface OrderLead {
     quoteOnly?: boolean;
   }[];
   totalUsd: number;
-  status: "sent_to_whatsapp" | "contacted" | "completed";
+  status: OrderStatus;
   createdAt: string;
 }
 
@@ -153,9 +238,12 @@ export interface PaymentIntent {
 }
 
 export interface ZimMallDB {
+  users?: UserAccount[];
   businesses: Business[];
   products: Product[];
   services: Service[];
+  reviews?: Review[];
+  messages?: InAppMessage[];
   news: NewsArticle[];
   orders: OrderLead[];
   receipts: PaymentReceipt[];
